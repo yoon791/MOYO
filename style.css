@@ -1,0 +1,625 @@
+/* ===== 기본 설정 ===== */
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --yellow-main: #FFE566;
+  --yellow-light: #FFF8CC;
+  --yellow-soft: #FFF3A3;
+  --yellow-dark: #F5D000;
+  --white: #FFFFFF;
+  --gray-light: #F9F9F9;
+  --gray-mid: #E8E8E8;
+  --gray-text: #888888;
+  --dark-text: #333333;
+  --shadow: 0 4px 15px rgba(255, 220, 50, 0.2);
+  --shadow-card: 0 2px 12px rgba(0,0,0,0.08);
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background-color: #FFFDF0;
+  color: var(--dark-text);
+  min-height: 100vh;
+}
+
+/* ===== 네비게이션 ===== */
+.navbar {
+  background: var(--white);
+  padding: 16px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.navbar .logo {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--dark-text);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.navbar .logo span {
+  background: var(--yellow-main);
+  padding: 2px 10px;
+  border-radius: 8px;
+}
+
+.nav-links {
+  display: flex;
+  gap: 12px;
+  list-style: none;
+}
+
+.nav-links a {
+  text-decoration: none;
+  color: var(--gray-text);
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  transition: all 0.2s;
+  font-size: 0.9rem;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+  background: var(--yellow-light);
+  color: var(--dark-text);
+}
+
+/* ===== 컨테이너 ===== */
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 40px 20px;
+}
+
+.container-sm {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 40px 20px;
+}
+
+/* ===== 카드 ===== */
+.card {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 28px;
+  box-shadow: var(--shadow-card);
+  margin-bottom: 20px;
+  border: 2px solid transparent;
+  transition: border-color 0.2s;
+}
+
+.card:hover {
+  border-color: var(--yellow-soft);
+}
+
+.card-title {
+  font-size: 1.1rem;
+  font-weight: 800;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ===== 버튼 ===== */
+.btn {
+  padding: 12px 24px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-primary {
+  background: var(--yellow-main);
+  color: var(--dark-text);
+  box-shadow: 0 3px 10px rgba(255, 220, 50, 0.4);
+}
+
+.btn-primary:hover {
+  background: var(--yellow-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(255, 220, 50, 0.5);
+}
+
+.btn-secondary {
+  background: var(--white);
+  color: var(--dark-text);
+  border: 2px solid var(--yellow-main);
+}
+
+.btn-secondary:hover {
+  background: var(--yellow-light);
+  transform: translateY(-2px);
+}
+
+.btn-danger {
+  background: #FFE0E0;
+  color: #E05555;
+}
+
+.btn-danger:hover {
+  background: #FFD0D0;
+}
+
+.btn-sm {
+  padding: 7px 14px;
+  font-size: 0.82rem;
+}
+
+.btn-full {
+  width: 100%;
+  justify-content: center;
+}
+
+/* ===== 입력 폼 ===== */
+.form-group {
+  margin-bottom: 16px;
+}
+
+.form-label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 6px;
+  font-size: 0.9rem;
+  color: var(--dark-text);
+}
+
+.form-input {
+  width: 100%;
+  padding: 11px 16px;
+  border: 2px solid var(--gray-mid);
+  border-radius: var(--radius-sm);
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.95rem;
+  transition: border-color 0.2s;
+  background: var(--white);
+  color: var(--dark-text);
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: var(--yellow-main);
+  background: var(--yellow-light);
+}
+
+.form-input::placeholder {
+  color: #BBBBBB;
+}
+
+textarea.form-input {
+  resize: vertical;
+  min-height: 80px;
+}
+
+/* ===== 페이지 헤더 ===== */
+.page-header {
+  text-align: center;
+  margin-bottom: 36px;
+}
+
+.page-header h1 {
+  font-size: 2rem;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.page-header p {
+  color: var(--gray-text);
+  font-size: 0.95rem;
+}
+
+/* ===== 배지 ===== */
+.badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.badge-yellow {
+  background: var(--yellow-soft);
+  color: #8B7000;
+}
+
+.badge-green {
+  background: #E0F5E9;
+  color: #2E7D52;
+}
+
+.badge-red {
+  background: #FFE0E0;
+  color: #C0392B;
+}
+
+.badge-gray {
+  background: var(--gray-mid);
+  color: var(--gray-text);
+}
+
+/* ===== 팀 코드 박스 ===== */
+.team-code-box {
+  background: var(--yellow-light);
+  border: 2px dashed var(--yellow-dark);
+  border-radius: var(--radius);
+  padding: 20px;
+  text-align: center;
+  margin: 16px 0;
+}
+
+.team-code-box .code {
+  font-size: 2.2rem;
+  font-weight: 800;
+  letter-spacing: 6px;
+  color: var(--dark-text);
+  margin: 8px 0;
+}
+
+.team-code-box p {
+  font-size: 0.85rem;
+  color: var(--gray-text);
+}
+
+/* ===== 멤버 카드 ===== */
+.member-card {
+  background: var(--gray-light);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  margin-bottom: 12px;
+  border-left: 4px solid var(--yellow-main);
+}
+
+.member-card .member-name {
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+.member-card .member-info {
+  font-size: 0.82rem;
+  color: var(--gray-text);
+  margin-top: 2px;
+}
+
+.member-card .member-role {
+  margin-top: 8px;
+}
+
+/* ===== 달력 ===== */
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-top: 16px;
+}
+
+.calendar-day-header {
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--gray-text);
+  padding: 6px 0;
+}
+
+.calendar-day {
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: all 0.2s;
+  border: 2px solid transparent;
+  position: relative;
+  background: var(--white);
+  min-height: 48px;
+}
+
+.calendar-day:hover {
+  background: var(--yellow-light);
+  border-color: var(--yellow-main);
+}
+
+.calendar-day.today {
+  background: var(--yellow-main);
+  font-weight: 800;
+}
+
+.calendar-day.other-month {
+  color: #CCCCCC;
+  background: transparent;
+}
+
+.calendar-day.has-data::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: var(--yellow-dark);
+  border-radius: 50%;
+  position: absolute;
+  bottom: 4px;
+}
+
+.calendar-day.attend-present { border-color: #4CAF50; }
+.calendar-day.attend-late { border-color: #FF9800; }
+.calendar-day.attend-absent { border-color: #F44336; }
+
+/* ===== 출석 버튼 ===== */
+.attend-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.attend-btn {
+  flex: 1;
+  padding: 12px;
+  border: 2px solid var(--gray-mid);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  cursor: pointer;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+  text-align: center;
+  min-width: 80px;
+}
+
+.attend-btn:hover { transform: translateY(-2px); }
+.attend-btn.present.active { background: #E8F5E9; border-color: #4CAF50; color: #2E7D32; }
+.attend-btn.late.active { background: #FFF3E0; border-color: #FF9800; color: #E65100; }
+.attend-btn.absent.active { background: #FFEBEE; border-color: #F44336; color: #C62828; }
+.attend-btn.present:hover { background: #E8F5E9; border-color: #4CAF50; }
+.attend-btn.late:hover { background: #FFF3E0; border-color: #FF9800; }
+.attend-btn.absent:hover { background: #FFEBEE; border-color: #F44336; }
+
+/* ===== 진행도 바 ===== */
+.progress-bar {
+  background: var(--gray-mid);
+  border-radius: 20px;
+  height: 10px;
+  overflow: hidden;
+  margin: 8px 0;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--yellow-main), var(--yellow-dark));
+  border-radius: 20px;
+  transition: width 0.4s ease;
+}
+
+/* ===== 별점 ===== */
+.star-rating {
+  display: flex;
+  gap: 4px;
+}
+
+.star {
+  font-size: 1.6rem;
+  cursor: pointer;
+  transition: transform 0.1s;
+  color: #DDD;
+}
+
+.star:hover,
+.star.active {
+  color: var(--yellow-dark);
+  transform: scale(1.2);
+}
+
+/* ===== 모달 ===== */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.3);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(3px);
+}
+
+.modal-overlay.show {
+  display: flex;
+}
+
+.modal {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 32px;
+  width: 90%;
+  max-width: 500px;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+  animation: modalIn 0.25s ease;
+}
+
+@keyframes modalIn {
+  from { transform: scale(0.9); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.modal-title {
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  font-size: 1.4rem;
+  cursor: pointer;
+  color: var(--gray-text);
+  padding: 4px;
+  line-height: 1;
+}
+
+/* ===== 토스트 알림 ===== */
+.toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--dark-text);
+  color: var(--white);
+  padding: 12px 24px;
+  border-radius: 30px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  z-index: 9999;
+  transition: transform 0.3s ease;
+  white-space: nowrap;
+}
+
+.toast.show {
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ===== 빈 상태 ===== */
+.empty-state {
+  text-align: center;
+  padding: 48px 20px;
+  color: var(--gray-text);
+}
+
+.empty-state .emoji {
+  font-size: 3rem;
+  margin-bottom: 12px;
+}
+
+.empty-state p {
+  font-size: 0.95rem;
+}
+
+/* ===== 그리드 레이아웃 ===== */
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+@media (max-width: 600px) {
+  .grid-2 { grid-template-columns: 1fr; }
+  .navbar { padding: 12px 16px; }
+  .container { padding: 24px 16px; }
+  .page-header h1 { font-size: 1.5rem; }
+  .calendar-day { min-height: 36px; font-size: 0.75rem; }
+}
+
+/* ===== 구분선 ===== */
+.divider {
+  border: none;
+  border-top: 2px solid var(--gray-mid);
+  margin: 20px 0;
+}
+
+/* ===== 체크박스 커스텀 ===== */
+.custom-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  transition: background 0.2s;
+}
+
+.custom-check:hover {
+  background: var(--yellow-light);
+}
+
+.custom-check input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--yellow-dark);
+  cursor: pointer;
+}
+
+.custom-check.done {
+  text-decoration: line-through;
+  color: var(--gray-text);
+}
+
+/* ===== 탭 ===== */
+.tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--gray-light);
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 20px;
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: var(--gray-text);
+}
+
+.tab-btn.active {
+  background: var(--white);
+  color: var(--dark-text);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+/* ===== 역할 태그 ===== */
+.role-tag {
+  display: inline-block;
+  padding: 5px 12px;
+  background: var(--yellow-soft);
+  border-radius: 20px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin: 3px;
+  color: #7A6000;
+}
+
+.role-tag.unwanted {
+  background: #FFE0E0;
+  color: #C0392B;
+}

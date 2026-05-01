@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MOYO - 팀 대시보드</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .team-header-card {
+      background: linear-gradient(135deg, var(--yellow-main), var(--yellow-soft));
+      border-radius: var(--radius);
+      padding: 28px;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .team-header-card::after {
+      content: '🌻';
+      position: absolute;
+      right: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 4rem;
+      opacity: 0.3;
+    }
+    .team-header-card h2 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .team-header-card .subject {
+      font-size: 0.9rem;
+      color: #7A6000;
+      margin-bottom: 12px;
+    }
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .menu-item {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 24px 16px;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+      transition: all 0.25s;
+      text-decoration: none;
+      color: var(--dark-text);
+      border: 2px solid transparent;
+      display: block;
+    }
+    .menu-item:hover {
+      border-color: var(--yellow-main);
+      transform: translateY(-3px);
+      box-shadow: var(--shadow);
+    }
+    .menu-item .icon { font-size: 2rem; margin-bottom: 8px; }
+    .menu-item h4 { font-size: 0.9rem; font-weight: 800; margin-bottom: 4px; }
+    .menu-item p { font-size: 0.75rem; color: var(--gray-text); }
+    .member-list { display: flex; flex-direction: column; gap: 10px; }
+    .member-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--gray-light);
+      border-radius: var(--radius-sm);
+    }
+    .member-avatar {
+      width: 40px; height: 40px;
+      background: var(--yellow-main);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .member-row .info { flex: 1; }
+    .member-row .info .name { font-weight: 700; font-size: 0.95rem; }
+    .member-row .info .sub { font-size: 0.78rem; color: var(--gray-text); }
+    @media (max-width: 500px) {
+      .menu-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="index.html" class="logo">🌻 <span>MOYO</span></a>
+  <ul class="nav-links">
+    <li><a href="team.html" class="active">홈</a></li>
+    <li><a href="roles.html">역할</a></li>
+    <li><a href="calendar.html">기여도</a></li>
+    <li><a href="evaluation.html">동료평가</a></li>
+  </ul>
+</nav>
+
+<div class="container">
+  <!-- 팀 헤더 -->
+  <div class="team-header-card">
+    <h2 id="teamNameDisplay">팀 이름</h2>
+    <div class="subject" id="subjectDisplay"></div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <span class="badge badge-yellow" id="memberCountBadge">👥 0명</span>
+      <span class="badge badge-yellow" id="createdAtBadge">📅 </span>
+    </div>
+  </div>
+
+  <!-- 팀 코드 -->
+  <div class="card">
+    <div class="card-title">🔑 팀 코드</div>
+    <div class="team-code-box">
+      <p>팀원들에게 이 코드를 공유하세요!</p>
+      <div class="code" id="teamCodeDisplay">------</div>
+      <p>팀원은 메인 화면에서 "팀 참가하기"를 눌러 코드를 입력하면 돼요 🙌</p>
+    </div>
+    <button class="btn btn-secondary btn-sm" onclick="copyCode()">📋 코드 복사</button>
+  </div>
+
+  <!-- 메뉴 -->
+  <div class="menu-grid">
+    <a href="roles.html" class="menu-item">
+      <div class="icon">🎯</div>
+      <h4>역할 배분</h4>
+      <p>자동으로 역할을 나눠요</p>
+    </a>
+    <a href="calendar.html" class="menu-item">
+      <div class="icon">📅</div>
+      <h4>기여도 기록</h4>
+      <p>출석 & 할 일 체크</p>
+    </a>
+    <a href="evaluation.html" class="menu-item">
+      <div class="icon">⭐</div>
+      <h4>동료평가</h4>
+      <p>팀원을 평가해요</p>
+    </a>
+  </div>
+
+  <!-- 팀원 목록 -->
+  <div class="card">
+    <div class="card-title">👥 팀원 목록</div>
+    <div class="member-list" id="memberList">
+      <div class="empty-state">
+        <div class="emoji">🔍</div>
+        <p>팀원을 불러오는 중...</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  function getTeamData() {
+    const code = new URLSearchParams(window.location.search).get('code')
+      || localStorage.getItem('moyo_current_team');
+    if (!code) return null;
+    return JSON.parse(localStorage.getItem(`moyo_team_${code}`));
+  }
+
+  function getCode() {
+    return new URLSearchParams(window.location.search).get('code')
+      || localStorage.getItem('moyo_current_team');
+  }
+
+  function copyCode() {
+    const code = getCode();
+    navigator.clipboard.writeText(code).then(() => {
+      showToast('📋 코드가 복사됐어요!');
+    }).catch(() => {
+      showToast(`코드: ${code}`);
+    });
+  }
+
+  function renderPage() {
+    const data = getTeamData();
+    if (!data) {
+      window.location.href = 'index.html';
+      return;
+    }
+
+    const code = getCode();
+    localStorage.setItem('moyo_current_team', code);
+
+    // URL에 코드 추가
+    if (!window.location.search.includes('code')) {
+      history.replaceState(null, '', `?code=${code}`);
+    }
+
+    // 네비 링크에 코드 추가
+    document.querySelectorAll('.nav-links a').forEach(a => {
+      const href = a.getAttribute('href');
+      if (!href.includes('?')) {
+        a.setAttribute('href', `${href}?code=${code}`);
+      }
+    });
+
+    document.getElementById('teamNameDisplay').textContent = data.name;
+    document.getElementById('subjectDisplay').textContent = data.subject ? `📚 ${data.subject}` : '';
+    document.getElementById('memberCountBadge').textContent = `👥 ${data.members.length}명`;
+    document.getElementById('teamCodeDisplay').textContent = data.code;
+
+    const created = new Date(data.createdAt);
+    document.getElementById('createdAtBadge').textContent =
+      `📅 ${created.getMonth()+1}/${created.getDate()} 생성`;
+
+    // 팀원 목록
+    const list = document.getElementById('memberList');
+    if (data.members.length === 0) {
+      list.innerHTML = `<div class="empty-state"><div class="emoji">👀</div><p>아직 팀원이 없어요</p></div>`;
+      return;
+    }
+
+    const currentUserId = localStorage.getItem('moyo_current_user');
+    list.innerHTML = data.members.map(m => {
+      const initial = m.name.charAt(0);
+      const isMe = m.id === currentUserId;
+      const role = data.roleAssignments?.[m.id] || '';
+      return `
+        <div class="member-row">
+          <div class="member-avatar">${initial}</div>
+          <div class="info">
+            <div class="name">
+              ${m.name}
+              ${m.isLeader ? '<span class="badge badge-yellow" style="margin-left:6px">👑 팀장</span>' : ''}
+              ${isMe ? '<span class="badge badge-green" style="margin-left:6px">나</span>' : ''}
+            </div>
+            <div class="sub">
+              ${m.studentId ? m.studentId : ''}
+              ${m.dept ? ` · ${m.dept}` : ''}
+              ${role ? ` · 🎯 ${role}` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  renderPage();
+</script>
+</body>
+</html>

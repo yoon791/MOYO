@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MOYO - 팀플 도우미</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .hero {
+      text-align: center;
+      padding: 60px 20px 40px;
+    }
+    .hero .logo-big {
+      font-size: 3.5rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+    .hero .logo-big span {
+      background: var(--yellow-main);
+      padding: 4px 16px;
+      border-radius: 12px;
+    }
+    .hero p {
+      color: var(--gray-text);
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+    }
+    .hero .emoji-row {
+      font-size: 1.8rem;
+      margin-bottom: 40px;
+    }
+    .action-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    .action-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+      border: 2px solid transparent;
+      transition: all 0.25s;
+      cursor: pointer;
+    }
+    .action-card:hover {
+      border-color: var(--yellow-main);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow);
+    }
+    .action-card .icon {
+      font-size: 2.8rem;
+      margin-bottom: 12px;
+    }
+    .action-card h3 {
+      font-size: 1.1rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .action-card p {
+      font-size: 0.83rem;
+      color: var(--gray-text);
+      margin-bottom: 16px;
+    }
+    @media (max-width: 500px) {
+      .action-cards { grid-template-columns: 1fr; }
+      .hero .logo-big { font-size: 2.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="index.html" class="logo">🌻 <span>MOYO</span></a>
+</nav>
+
+<div class="hero">
+  <div class="logo-big">🌻 <span>MOYO</span></div>
+  <p>팀플을 더 스마트하게, 더 즐겁게!</p>
+  <div class="emoji-row">📚✨🤝💛</div>
+
+  <div class="action-cards">
+    <div class="action-card" onclick="showCreateModal()">
+      <div class="icon">🏗️</div>
+      <h3>팀 만들기</h3>
+      <p>새로운 팀을 만들고<br>팀원들을 초대해요</p>
+      <button class="btn btn-primary btn-full">팀 만들기</button>
+    </div>
+    <div class="action-card" onclick="showJoinModal()">
+      <div class="icon">🔑</div>
+      <h3>팀 참가하기</h3>
+      <p>팀장에게 받은<br>팀 코드로 참가해요</p>
+      <button class="btn btn-secondary btn-full">팀 참가하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 팀 만들기 모달 -->
+<div class="modal-overlay" id="createModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">🏗️ 새 팀 만들기</div>
+      <button class="modal-close" onclick="closeModal('createModal')">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">팀 이름 *</label>
+      <input type="text" class="form-input" id="teamName" placeholder="예: 마케팅 최강팀 🔥">
+    </div>
+    <div class="form-group">
+      <label class="form-label">과목명</label>
+      <input type="text" class="form-input" id="subjectName" placeholder="예: 경영학원론">
+    </div>
+    <div class="form-group">
+      <label class="form-label">내 이름 *</label>
+      <input type="text" class="form-input" id="myName" placeholder="이름을 입력하세요">
+    </div>
+    <div class="form-group">
+      <label class="form-label">학번</label>
+      <input type="text" class="form-input" id="myStudentId" placeholder="예: 20231234">
+    </div>
+    <div class="form-group">
+      <label class="form-label">학과</label>
+      <input type="text" class="form-input" id="myDept" placeholder="예: 경영학과">
+    </div>
+    <button class="btn btn-primary btn-full" onclick="createTeam()" style="margin-top:8px">
+      ✨ 팀 만들기
+    </button>
+  </div>
+</div>
+
+<!-- 팀 참가 모달 -->
+<div class="modal-overlay" id="joinModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">🔑 팀 참가하기</div>
+      <button class="modal-close" onclick="closeModal('joinModal')">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">팀 코드 *</label>
+      <input type="text" class="form-input" id="joinCode"
+        placeholder="팀 코드 6자리 입력" maxlength="6"
+        style="text-align:center; font-size:1.4rem; letter-spacing:4px; font-weight:800;"
+        oninput="this.value = this.value.toUpperCase()">
+    </div>
+    <div class="form-group">
+      <label class="form-label">내 이름 *</label>
+      <input type="text" class="form-input" id="joinName" placeholder="이름을 입력하세요">
+    </div>
+    <div class="form-group">
+      <label class="form-label">학번</label>
+      <input type="text" class="form-input" id="joinStudentId" placeholder="예: 20231234">
+    </div>
+    <div class="form-group">
+      <label class="form-label">학과</label>
+      <input type="text" class="form-input" id="joinDept" placeholder="예: 경영학과">
+    </div>
+    <button class="btn btn-primary btn-full" onclick="joinTeam()" style="margin-top:8px">
+      🚀 참가하기
+    </button>
+  </div>
+</div>
+
+<!-- 토스트 -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ===== 유틸 =====
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  function showCreateModal() {
+    document.getElementById('createModal').classList.add('show');
+  }
+
+  function showJoinModal() {
+    document.getElementById('joinModal').classList.add('show');
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('show');
+  }
+
+  // 모달 바깥 클릭 시 닫기
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', function(e) {
+      if (e.target === this) this.classList.remove('show');
+    });
+  });
+
+  // ===== 팀 코드 생성 =====
+  function generateCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let code = '';
+    for (let i = 0; i < 6; i++) {
+      code += chars[Math.floor(Math.random() * chars.length)];
+    }
+    return code;
+  }
+
+  // ===== 팀 만들기 =====
+  function createTeam() {
+    const teamName = document.getElementById('teamName').value.trim();
+    const myName = document.getElementById('myName').value.trim();
+    const studentId = document.getElementById('myStudentId').value.trim();
+    const dept = document.getElementById('myDept').value.trim();
+    const subject = document.getElementById('subjectName').value.trim();
+
+    if (!teamName || !myName) {
+      showToast('⚠️ 팀 이름과 내 이름은 필수예요!');
+      return;
+    }
+
+    const code = generateCode();
+    const me = {
+      id: Date.now().toString(),
+      name: myName,
+      studentId,
+      dept,
+      isLeader: true
+    };
+
+    const teamData = {
+      code,
+      name: teamName,
+      subject,
+      createdAt: new Date().toISOString(),
+      members: [me],
+      roles: [],
+      roleAssignments: {},
+      attendance: {},
+      tasks: {},
+      evaluations: {}
+    };
+
+    localStorage.setItem(`moyo_team_${code}`, JSON.stringify(teamData));
+    localStorage.setItem('moyo_current_team', code);
+    localStorage.setItem('moyo_current_user', me.id);
+
+    showToast('🎉 팀이 만들어졌어요!');
+    setTimeout(() => {
+      window.location.href = `team.html?code=${code}`;
+    }, 800);
+  }
+
+  // ===== 팀 참가하기 =====
+  function joinTeam() {
+    const code = document.getElementById('joinCode').value.trim().toUpperCase();
+    const name = document.getElementById('joinName').value.trim();
+    const studentId = document.getElementById('joinStudentId').value.trim();
+    const dept = document.getElementById('joinDept').value.trim();
+
+    if (!code || !name) {
+      showToast('⚠️ 팀 코드와 이름은 필수예요!');
+      return;
+    }
+
+    const teamData = JSON.parse(localStorage.getItem(`moyo_team_${code}`));
+    if (!teamData) {
+      showToast('❌ 팀 코드를 찾을 수 없어요. 다시 확인해주세요!');
+      return;
+    }
+
+    // 이미 같은 이름 있는지 확인
+    const exists = teamData.members.find(m => m.name === name);
+    if (exists) {
+      // 기존 멤버로 재접속
+      localStorage.setItem('moyo_current_team', code);
+      localStorage.setItem('moyo_current_user', exists.id);
+      showToast(`👋 다시 돌아왔어요, ${name}님!`);
+      setTimeout(() => {
+        window.location.href = `team.html?code=${code}`;
+      }, 800);
+      return;
+    }
+
+    const me = {
+      id: Date.now().toString(),
+      name,
+      studentId,
+      dept,
+      isLeader: false
+    };
+
+    teamData.members.push(me);
+    localStorage.setItem(`moyo_team_${code}`, JSON.stringify(teamData));
+    localStorage.setItem('moyo_current_team', code);
+    localStorage.setItem('moyo_current_user', me.id);
+
+    showToast(`🎉 ${teamData.name}에 참가했어요!`);
+    setTimeout(() => {
+      window.location.href = `team.html?code=${code}`;
+    }, 800);
+  }
+</script>
+</body>
+</html>

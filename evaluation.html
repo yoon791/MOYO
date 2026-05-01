@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MOYO - 동료평가</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .eval-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 16px;
+      border: 2px solid transparent;
+      transition: border-color 0.2s;
+    }
+    .eval-card:hover { border-color: var(--yellow-soft); }
+
+    .eval-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .eval-avatar {
+      width: 44px; height: 44px;
+      background: var(--yellow-main);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .eval-criteria { margin-bottom: 16px; }
+    .criteria-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .criteria-desc {
+      font-size: 0.78rem;
+      color: var(--gray-text);
+      margin-bottom: 8px;
+    }
+
+    /* 별점 */
+    .star-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .star-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1.8rem;
+      line-height: 1;
+      padding: 2px;
+      transition: transform 0.1s;
+      color: #DDDDDD;
+    }
+    .star-btn:hover { transform: scale(1.2); }
+    .star-btn.filled { color: #F5D000; }
+
+    /* 결과 */
+    .result-section {
+      background: var(--gray-light);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .result-section h4 {
+      font-size: 0.9rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+    .result-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .result-row .r-name {
+      width: 70px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .result-row .bar-wrap {
+      flex: 1;
+      background: var(--gray-mid);
+      border-radius: 20px;
+      height: 10px;
+      overflow: hidden;
+    }
+    .result-row .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--yellow-main), var(--yellow-dark));
+      border-radius: 20px;
+      transition: width 0.5s ease;
+    }
+    .result-row .r-score {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--gray-text);
+      width: 40px;
+      text-align: right;
+    }
+
+    .submitted-badge {
+      background: #E8F5E9;
+      color: #2E7D32;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: inline-block;
+      margin-bottom: 12px;
+    }
+    .comment-box {
+      background: var(--yellow-light);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 0.83rem;
+      color: #7A6000;
+      margin-top: 6px;
+      font-style: italic;
+    }
+
+    /* 나 선택 버튼 */
+    .who-btn {
+      padding: 8px 18px;
+      border-radius: 20px;
+      border: 2px solid var(--gray-mid);
+      background: var(--white);
+      cursor: pointer;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 0.88rem;
+      transition: all 0.2s;
+      color: var(--dark-text);
+    }
+    .who-btn:hover {
+      border-color: var(--yellow-main);
+      background: var(--yellow-light);
+    }
+    .who-btn.active {
+      background: var(--yellow-main);
+      border-color: var(--yellow-dark);
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="index.html" class="logo">🌻 <span>MOYO</span></a>
+  <ul class="nav-links">
+    <li><a href="team.html">홈</a></li>
+    <li><a href="roles.html">역할</a></li>
+    <li><a href="calendar.html">기여도</a></li>
+    <li><a href="evaluation.html" class="active">동료평가</a></li>
+  </ul>
+</nav>
+
+<div class="container">
+  <div class="page-header">
+    <h1>⭐ 동료평가</h1>
+    <p>팀원들을 솔직하게 평가해주세요!</p>
+  </div>
+
+  <!-- 탭 -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('write', this)">✏️ 평가 작성</button>
+    <button class="tab-btn" onclick="switchTab('result', this)">📊 결과 보기</button>
+  </div>
+
+  <!-- 평가 작성 탭 -->
+  <div id="writeTab">
+
+    <!-- 나 선택 -->
+    <div class="card">
+      <div class="card-title">👤 나는 누구인가요?</div>
+      <p style="font-size:0.85rem; color:var(--gray-text); margin-bottom:12px">
+        평가를 작성할 본인을 선택해주세요!
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:8px;" id="whoAmI"></div>
+    </div>
+
+    <div id="myEvalStatus"></div>
+    <div id="evalForms"></div>
+  </div>
+
+  <!-- 결과 탭 -->
+  <div id="resultTab" style="display:none">
+    <div class="card">
+      <div class="card-title">📊 평균 점수 결과</div>
+      <p style="font-size:0.82rem; color:var(--gray-text); margin-bottom:16px">
+        ※ 자기 자신에 대한 평가는 제외됩니다
+      </p>
+      <div id="resultContent">
+        <div class="empty-state">
+          <div class="emoji">📊</div>
+          <p>아직 평가 데이터가 없어요</p>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">💬 받은 코멘트</div>
+      <div id="commentsContent">
+        <div class="empty-state">
+          <div class="emoji">💬</div>
+          <p>아직 코멘트가 없어요</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let teamData = null;
+  let teamCode  = '';
+  let currentUserId = '';   // 현재 선택된 "나"
+  let tempScores = {};      // 입력 중인 별점 임시 저장
+
+  const CRITERIA = [
+    { key: 'contribution',   label: '🔥 기여도',  desc: '팀 프로젝트에 얼마나 기여했나요?' },
+    { key: 'communication',  label: '💬 소통',    desc: '팀원들과 원활하게 소통했나요?' },
+    { key: 'responsibility', label: '📋 책임감',  desc: '맡은 역할을 책임감 있게 수행했나요?' },
+    { key: 'creativity',     label: '💡 창의성',  desc: '창의적인 아이디어를 제시했나요?' },
+  ];
+
+  // ===== 유틸 =====
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  function getCode() {
+    return new URLSearchParams(window.location.search).get('code')
+      || localStorage.getItem('moyo_current_team');
+  }
+
+  function saveTeamData() {
+    localStorage.setItem(`moyo_team_${teamCode}`, JSON.stringify(teamData));
+  }
+
+  // ===== 탭 전환 =====
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('writeTab').style.display  = tab === 'write'  ? 'block' : 'none';
+    document.getElementById('resultTab').style.display = tab === 'result' ? 'block' : 'none';
+    if (tab === 'result') renderResults();
+  }
+
+  // ===== 데이터 로드 =====
+  function loadData() {
+    teamCode = getCode();
+    if (!teamCode) { window.location.href = 'index.html'; return; }
+    teamData = JSON.parse(localStorage.getItem(`moyo_team_${teamCode}`));
+    if (!teamData) { window.location.href = 'index.html'; return; }
+    if (!teamData.evaluations) teamData.evaluations = {};
+
+    // 네비 링크 코드 추가
+    document.querySelectorAll('.nav-links a').forEach(a => {
+      const href = a.getAttribute('href');
+      if (!href.includes('?')) a.setAttribute('href', `${href}?code=${teamCode}`);
+    });
+
+    // localStorage에서 currentUser 시도
+    const savedUser = localStorage.getItem('moyo_current_user');
+    if (savedUser && teamData.members.find(m => m.id === savedUser)) {
+      currentUserId = savedUser;
+    }
+
+    renderWhoAmI();
+
+    // currentUserId 있으면 바로 폼 렌더
+    if (currentUserId) renderEvalForms();
+  }
+
+  // ===== "나는 누구?" 버튼 렌더 =====
+  function renderWhoAmI() {
+    const container = document.getElementById('whoAmI');
+    container.innerHTML = teamData.members.map(m => `
+      <button
+        class="who-btn ${m.id === currentUserId ? 'active' : ''}"
+        onclick="selectMe('${m.id}')">
+        ${m.name} ${m.isLeader ? '👑' : ''}
+      </button>
+    `).join('');
+  }
+
+  // 나 선택
+  function selectMe(memberId) {
+    currentUserId = memberId;
+    localStorage.setItem('moyo_current_user', memberId);
+    renderWhoAmI();
+    renderEvalForms();
+  }
+
+  // ===== 평가 폼 렌더링 =====
+  function renderEvalForms() {
+    if (!currentUserId) {
+      document.getElementById('evalForms').innerHTML = `
+        <div class="empty-state">
+          <div class="emoji">☝️</div>
+          <p>위에서 본인을 먼저 선택해주세요!</p>
+        </div>`;
+      return;
+    }
+
+    // 나를 제외한 팀원
+    const others = teamData.members.filter(m => m.id !== currentUserId);
+    const myEvals = teamData.evaluations[currentUserId] || {};
+    const isSubmitted = Object.keys(myEvals).length > 0;
+
+    document.getElementById('myEvalStatus').innerHTML = isSubmitted
+      ? `<div class="submitted-badge">✅ 평가를 제출했어요! 수정도 가능해요.</div>`
+      : '';
+
+    if (others.length === 0) {
+      document.getElementById('evalForms').innerHTML = `
+        <div class="empty-state">
+          <div class="emoji">👥</div>
+          <p>평가할 다른 팀원이 없어요!</p>
+        </div>`;
+      return;
+    }
+
+    // tempScores 초기화 (저장된 값 불러오기)
+    tempScores = {};
+    others.forEach(m => {
+      tempScores[m.id] = {};
+      CRITERIA.forEach(c => {
+        tempScores[m.id][c.key] = myEvals[m.id]?.[c.key] || 0;
+      });
+    });
+
+    // 폼 HTML
+    let html = others.map(member => `
+      <div class="eval-card">
+        <div class="eval-header">
+          <div class="eval-avatar">${member.name.charAt(0)}</div>
+          <div>
+            <div style="font-weight:800; font-size:1rem">${member.name}</div>
+            <div style="font-size:0.8rem; color:var(--gray-text)">
+              ${member.studentId || ''}
+              ${member.dept ? '· ' + member.dept : ''}
+              ${member.isLeader ? '· 👑 팀장' : ''}
+            </div>
+          </div>
+        </div>
+
+        ${CRITERIA.map(c => `
+          <div class="eval-criteria">
+            <div class="criteria-label">${c.label}</div>
+            <div class="criteria-desc">${c.desc}</div>
+            <div class="star-row" id="starRow__${member.id}__${c.key}">
+              ${[1,2,3,4,5].map(n => `
+                <button
+                  class="star-btn ${(myEvals[member.id]?.[c.key] || 0) >= n ? 'filled' : ''}"
+                  onclick="clickStar('${member.id}', '${c.key}', ${n})"
+                  onmouseover="hoverStars('${member.id}', '${c.key}', ${n})"
+                  onmouseout="resetStars('${member.id}', '${c.key}')">
+                  ★
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `).join('')}
+
+        <div class="form-group" style="margin-top:4px">
+          <label class="form-label">💬 한마디 코멘트 (선택)</label>
+          <textarea
+            class="form-input"
+            id="comment__${member.id}"
+            placeholder="${member.name}님에게 한마디..."
+            rows="2">${myEvals[member.id]?.comment || ''}</textarea>
+        </div>
+      </div>
+    `).join('');
+
+    html += `
+      <button class="btn btn-primary btn-full" onclick="submitEval()" style="margin-top:4px">
+        ⭐ 평가 제출하기
+      </button>
+    `;
+
+    document.getElementById('evalForms').innerHTML = html;
+  }
+
+  // ===== 별점 클릭 =====
+  function clickStar(memberId, criteriaKey, value) {
+    // 같은 값 다시 클릭하면 초기화
+    if (tempScores[memberId][criteriaKey] === value) {
+      tempScores[memberId][criteriaKey] = 0;
+    } else {
+      tempScores[memberId][criteriaKey] = value;
+    }
+    updateStarUI(memberId, criteriaKey, tempScores[memberId][criteriaKey]);
+  }
+
+  // ===== hover =====
+  function hoverStars(memberId, criteriaKey, value) {
+    const row = document.getElementById(`starRow__${memberId}__${criteriaKey}`);
+    if (!row) return;
+    row.querySelectorAll('.star-btn').forEach((btn, i) => {
+      btn.style.color = i < value ? '#F5D000' : '#DDDDDD';
+    });
+  }
+
+  // ===== hover 해제 → 저장값 복원 =====
+  function resetStars(memberId, criteriaKey) {
+    updateStarUI(memberId, criteriaKey, tempScores[memberId][criteriaKey]);
+  }
+
+  // ===== 별 UI 업데이트 =====
+  function updateStarUI(memberId, criteriaKey, value) {
+    const row = document.getElementById(`starRow__${memberId}__${criteriaKey}`);
+    if (!row) return;
+    row.querySelectorAll('.star-btn').forEach((btn, i) => {
+      if (i < value) {
+        btn.classList.add('filled');
+        btn.style.color = '#F5D000';
+      } else {
+        btn.classList.remove('filled');
+        btn.style.color = '#DDDDDD';
+      }
+    });
+  }
+
+  // ===== 평가 제출 =====
+  function submitEval() {
+    if (!currentUserId) {
+      showToast('⚠️ 먼저 본인을 선택해주세요!');
+      return;
+    }
+
+    const others = teamData.members.filter(m => m.id !== currentUserId);
+
+    if (!teamData.evaluations[currentUserId]) {
+      teamData.evaluations[currentUserId] = {};
+    }
+
+    let hasAny = false;
+
+    others.forEach(member => {
+      const comment = document.getElementById(`comment__${member.id}`)?.value || '';
+      const scores  = tempScores[member.id] || {};
+      const hasScore = CRITERIA.some(c => (scores[c.key] || 0) > 0);
+      if (hasScore) hasAny = true;
+
+      teamData.evaluations[currentUserId][member.id] = { ...scores, comment };
+    });
+
+    if (!hasAny) {
+      showToast('⚠️ 최소 한 명에게 별점을 줘야 해요!');
+      return;
+    }
+
+    saveTeamData();
+    showToast('🎉 평가가 제출됐어요!');
+    renderEvalForms();
+  }
+
+  // ===== 결과 렌더링 =====
+  function renderResults() {
+    const members = teamData.members;
+    const evals   = teamData.evaluations || {};
+
+    // 멤버별 점수 수집
+    const scores = {};
+    members.forEach(m => {
+      scores[m.id] = { comments: [] };
+      CRITERIA.forEach(c => { scores[m.id][c.key] = []; });
+    });
+
+    Object.entries(evals).forEach(([evaluatorId, targets]) => {
+      Object.entries(targets).forEach(([targetId, data]) => {
+        if (evaluatorId === targetId) return; // 자기 자신 제외
+        if (!scores[targetId]) return;
+        CRITERIA.forEach(c => {
+          if ((data[c.key] || 0) > 0) scores[targetId][c.key].push(data[c.key]);
+        });
+        if (data.comment) {
+          scores[targetId].comments.push({
+            from: members.find(m => m.id === evaluatorId)?.name || '익명',
+            text: data.comment
+          });
+        }
+      });
+    });
+
+    let resultHtml   = '';
+    let commentsHtml = '';
+    let hasAnyData   = false;
+
+    members.forEach(m => {
+      const ms      = scores[m.id];
+      const hasData = CRITERIA.some(c => ms[c.key].length > 0);
+      if (hasData) hasAnyData = true;
+
+      const avgTotal = CRITERIA.reduce((sum, c) => {
+        const arr = ms[c.key];
+        return sum + (arr.length > 0 ? arr.reduce((a,b) => a+b,0) / arr.length : 0);
+      }, 0) / CRITERIA.length;
+
+      resultHtml += `
+        <div class="result-section">
+          <h4>
+            ${m.name} ${m.isLeader ? '👑' : ''}
+            <span style="font-size:0.8rem;color:var(--gray-text);font-weight:400">
+              (종합 평균 ${hasData ? avgTotal.toFixed(1) : '-'} / 5.0)
+            </span>
+          </h4>
+          ${CRITERIA.map(c => {
+            const arr = ms[c.key];
+            const avg = arr.length > 0 ? arr.reduce((a,b)=>a+b,0)/arr.length : 0;
+            const pct = (avg / 5) * 100;
+            return `
+              <div class="result-row">
+                <div class="r-name">${c.label}</div>
+                <div class="bar-wrap">
+                  <div class="bar-fill" style="width:${pct}%"></div>
+                </div>
+                <div class="r-score">${arr.length > 0 ? avg.toFixed(1) : '-'}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      if (ms.comments.length > 0) {
+        commentsHtml += `
+          <div style="margin-bottom:20px">
+            <div style="font-weight:800; margin-bottom:8px">${m.name}님이 받은 코멘트</div>
+            ${ms.comments.map(c => `
+              <div class="comment-box">
+                "${c.text}"
+                <span style="font-size:0.75rem;opacity:0.7"> - ${c.from}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+    });
+
+    document.getElementById('resultContent').innerHTML = hasAnyData
+      ? resultHtml
+      : `<div class="empty-state"><div class="emoji">📊</div><p>아직 평가 데이터가 없어요</p></div>`;
+
+    document.getElementById('commentsContent').innerHTML = commentsHtml
+      || `<div class="empty-state"><div class="emoji">💬</div><p>아직 코멘트가 없어요</p></div>`;
+  }
+
+  loadData();
+</script>
+</body>
+</html>

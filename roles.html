@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MOYO - 역할 배분</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .role-input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .role-input-row input { flex: 1; }
+
+    .result-card {
+      background: linear-gradient(135deg, #FFFDE7, #FFF9C4);
+      border: 2px solid var(--yellow-main);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 12px;
+    }
+    .result-card .member-name {
+      font-weight: 800;
+      font-size: 1rem;
+      margin-bottom: 6px;
+    }
+    .result-card .assigned-role {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #7A6000;
+    }
+
+    .preference-section {
+      background: var(--gray-light);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .preference-section h4 {
+      font-size: 0.95rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    /* 역할 선택 버튼 */
+    .role-select-btn {
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 2px solid var(--gray-mid);
+      background: var(--white);
+      cursor: pointer;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 0.82rem;
+      transition: all 0.2s;
+      color: var(--dark-text);
+    }
+    .role-select-btn:hover {
+      border-color: var(--yellow-main);
+      background: var(--yellow-light);
+    }
+    .role-select-btn.selected-want {
+      background: #E8F5E9;
+      border-color: #4CAF50;
+      color: #2E7D32;
+    }
+    .role-select-btn.selected-notwant {
+      background: #FFEBEE;
+      border-color: #F44336;
+      color: #C62828;
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="index.html" class="logo">🌻 <span>MOYO</span></a>
+  <ul class="nav-links">
+    <li><a href="team.html">홈</a></li>
+    <li><a href="roles.html" class="active">역할</a></li>
+    <li><a href="calendar.html">기여도</a></li>
+    <li><a href="evaluation.html">동료평가</a></li>
+  </ul>
+</nav>
+
+<div class="container">
+  <div class="page-header">
+    <h1>🎯 역할 배분</h1>
+    <p>팀원들의 희망을 반영해서 역할을 나눠요!</p>
+  </div>
+
+  <!-- STEP 1: 역할 목록 설정 -->
+  <div class="card" id="step1Card">
+    <div class="card-title">📝 STEP 1. 역할 목록 입력</div>
+    <p style="font-size:0.85rem; color:var(--gray-text); margin-bottom:16px">
+      팀에서 필요한 역할들을 입력해주세요 (예: 발표자, 자료조사, PPT 제작, 보고서 작성)
+    </p>
+    <div id="roleInputList"></div>
+    <button class="btn btn-secondary btn-sm" onclick="addRoleInput()" style="margin-bottom:16px">
+      ➕ 역할 추가
+    </button>
+    <hr class="divider">
+    <button class="btn btn-primary" onclick="goToStep2()">다음 단계 →</button>
+  </div>
+
+  <!-- STEP 2: 팀원별 희망 입력 -->
+  <div class="card" id="step2Card" style="display:none">
+    <div class="card-title">💬 STEP 2. 팀원별 희망 역할 입력</div>
+    <p style="font-size:0.85rem; color:var(--gray-text); margin-bottom:16px">
+      각 팀원이 원하는 역할과 원하지 않는 역할을 클릭해서 선택해주세요! (선택 사항이에요 😊)
+    </p>
+    <div id="memberPreferences"></div>
+    <div style="display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;">
+      <button class="btn btn-secondary" onclick="goToStep1()">← 이전</button>
+      <button class="btn btn-primary" onclick="assignRoles()">🎲 역할 배분하기!</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: 결과 -->
+  <div class="card" id="step3Card" style="display:none">
+    <div class="card-title">🎉 역할 배분 결과!</div>
+    <div id="assignmentResult"></div>
+    <div style="display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;">
+      <button class="btn btn-secondary" onclick="reassign()">🔄 다시 배분</button>
+      <button class="btn btn-primary" onclick="saveAssignment()">💾 저장하기</button>
+    </div>
+  </div>
+
+  <!-- 현재 저장된 역할 -->
+  <div class="card" id="savedRolesCard">
+    <div class="card-title">📌 현재 역할 배분</div>
+    <div id="savedRoles">
+      <div class="empty-state">
+        <div class="emoji">🎯</div>
+        <p>아직 역할이 배분되지 않았어요</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let teamData = null;
+  let teamCode = '';
+  let currentRoles = [];
+  let tempAssignment = {};
+
+  // 팀원별 희망/비희망 선택 상태 저장
+  let memberPrefs = {};
+
+  // ===== 유틸 =====
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  function getCode() {
+    return new URLSearchParams(window.location.search).get('code')
+      || localStorage.getItem('moyo_current_team');
+  }
+
+  // ===== 데이터 로드 =====
+  function loadData() {
+    teamCode = getCode();
+    if (!teamCode) { window.location.href = 'index.html'; return; }
+    teamData = JSON.parse(localStorage.getItem(`moyo_team_${teamCode}`));
+    if (!teamData) { window.location.href = 'index.html'; return; }
+
+    // 네비 링크에 코드 추가
+    document.querySelectorAll('.nav-links a').forEach(a => {
+      const href = a.getAttribute('href');
+      if (!href.includes('?')) a.setAttribute('href', `${href}?code=${teamCode}`);
+    });
+
+    renderSavedRoles();
+    initRoleInputs();
+  }
+
+  // ===== STEP 1: 역할 입력 =====
+  function initRoleInputs() {
+    const list = document.getElementById('roleInputList');
+    list.innerHTML = '';
+    const defaults = ['발표자', '자료조사', 'PPT 제작', '보고서 작성'];
+    defaults.forEach(r => addRoleInput(r));
+  }
+
+  function addRoleInput(value = '') {
+    const list = document.getElementById('roleInputList');
+    const div = document.createElement('div');
+    div.className = 'role-input-row';
+    div.innerHTML = `
+      <input type="text" class="form-input role-input"
+        placeholder="역할 이름" value="${value}">
+      <button class="btn btn-danger btn-sm"
+        onclick="this.parentElement.remove()">✕</button>
+    `;
+    list.appendChild(div);
+  }
+
+  function goToStep2() {
+    const inputs = document.querySelectorAll('.role-input');
+    currentRoles = Array.from(inputs)
+      .map(i => i.value.trim())
+      .filter(v => v);
+
+    if (currentRoles.length === 0) {
+      showToast('⚠️ 역할을 최소 1개 입력해주세요!');
+      return;
+    }
+
+    // memberPrefs 초기화
+    memberPrefs = {};
+    teamData.members.forEach(m => {
+      memberPrefs[m.id] = { want: [], notwant: [] };
+    });
+
+    document.getElementById('step1Card').style.display = 'none';
+    document.getElementById('step2Card').style.display = 'block';
+    renderMemberPreferences();
+  }
+
+  function goToStep1() {
+    document.getElementById('step2Card').style.display = 'none';
+    document.getElementById('step1Card').style.display = 'block';
+  }
+
+  // ===== STEP 2: 희망 역할 선택 =====
+  function renderMemberPreferences() {
+    const container = document.getElementById('memberPreferences');
+    container.innerHTML = teamData.members.map(m => `
+      <div class="preference-section">
+        <h4>👤 ${m.name} ${m.isLeader ? '👑' : ''}</h4>
+
+        <div class="form-group">
+          <label class="form-label" style="font-size:0.82rem; color:#4CAF50">
+            ✅ 하고 싶은 역할 — 클릭해서 선택!
+          </label>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px">
+            ${currentRoles.map(r => `
+              <button
+                class="role-select-btn"
+                id="want__${m.id}__${encodeRole(r)}"
+                onclick="toggleWant('${m.id}', '${r}', this)">
+                ${r}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label" style="font-size:0.82rem; color:#F44336">
+            ❌ 하고 싶지 않은 역할 — 클릭해서 선택!
+          </label>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px">
+            ${currentRoles.map(r => `
+              <button
+                class="role-select-btn"
+                id="notwant__${m.id}__${encodeRole(r)}"
+                onclick="toggleNotwant('${m.id}', '${r}', this)">
+                ${r}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // 역할 이름을 ID에 쓸 수 있게 인코딩
+  function encodeRole(role) {
+    return role.replace(/[^a-zA-Z0-9가-힣]/g, '_');
+  }
+
+  // 하고 싶은 역할 토글
+  function toggleWant(memberId, role, btn) {
+    const prefs = memberPrefs[memberId];
+
+    // 하고싶지 않은 역할에 이미 선택돼 있으면 해제
+    const notwantIdx = prefs.notwant.indexOf(role);
+    if (notwantIdx !== -1) {
+      prefs.notwant.splice(notwantIdx, 1);
+      const notwantBtn = document.getElementById(
+        `notwant__${memberId}__${encodeRole(role)}`
+      );
+      if (notwantBtn) notwantBtn.classList.remove('selected-notwant');
+    }
+
+    // 토글
+    const wantIdx = prefs.want.indexOf(role);
+    if (wantIdx === -1) {
+      // 선택
+      prefs.want.push(role);
+      btn.classList.add('selected-want');
+    } else {
+      // 선택 해제
+      prefs.want.splice(wantIdx, 1);
+      btn.classList.remove('selected-want');
+    }
+  }
+
+  // 하고 싶지 않은 역할 토글
+  function toggleNotwant(memberId, role, btn) {
+    const prefs = memberPrefs[memberId];
+
+    // 하고싶은 역할에 이미 선택돼 있으면 해제
+    const wantIdx = prefs.want.indexOf(role);
+    if (wantIdx !== -1) {
+      prefs.want.splice(wantIdx, 1);
+      const wantBtn = document.getElementById(
+        `want__${memberId}__${encodeRole(role)}`
+      );
+      if (wantBtn) wantBtn.classList.remove('selected-want');
+    }
+
+    // 토글
+    const notwantIdx = prefs.notwant.indexOf(role);
+    if (notwantIdx === -1) {
+      // 선택
+      prefs.notwant.push(role);
+      btn.classList.add('selected-notwant');
+    } else {
+      // 선택 해제
+      prefs.notwant.splice(notwantIdx, 1);
+      btn.classList.remove('selected-notwant');
+    }
+  }
+
+  // ===== STEP 3: 역할 배분 =====
+  function assignRoles() {
+    // memberPrefs에서 희망/비희망 가져오기
+    const preferences = {};
+    teamData.members.forEach(m => {
+      preferences[m.id] = {
+        want: memberPrefs[m.id]?.want || [],
+        notwant: memberPrefs[m.id]?.notwant || []
+      };
+    });
+
+    tempAssignment = doAssign(teamData.members, currentRoles, preferences);
+
+    // 결과 렌더링
+    const resultDiv = document.getElementById('assignmentResult');
+    resultDiv.innerHTML = teamData.members.map(m => {
+      const role = tempAssignment[m.id];
+      const pref = preferences[m.id];
+      const isWanted = pref.want.includes(role);
+      const isUnwanted = pref.notwant.includes(role);
+      return `
+        <div class="result-card">
+          <div class="member-name">
+            ${m.name} ${m.isLeader ? '👑' : ''}
+          </div>
+          <div class="assigned-role">🎯 ${role || '미배정'}</div>
+          ${isWanted
+            ? '<div style="font-size:0.8rem;color:#4CAF50;margin-top:4px">✅ 희망 역할이에요!</div>'
+            : ''}
+          ${isUnwanted
+            ? '<div style="font-size:0.8rem;color:#F44336;margin-top:4px">😅 비희망 역할이지만 어쩔 수 없었어요</div>'
+            : ''}
+        </div>
+      `;
+    }).join('');
+
+    document.getElementById('step2Card').style.display = 'none';
+    document.getElementById('step3Card').style.display = 'block';
+  }
+
+  // 역할 배분 알고리즘
+  function doAssign(members, roles, preferences) {
+    const assignment = {};
+    const availableRoles = [...roles];
+
+    // 셔플 함수
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    // 멤버 순서 랜덤화
+    const shuffledMembers = shuffle([...members]);
+
+    // 1라운드: 희망 역할 우선 배정
+    const round2 = [];
+    for (const member of shuffledMembers) {
+      const wants = shuffle([...(preferences[member.id]?.want || [])]);
+      let assigned = false;
+      for (const role of wants) {
+        const idx = availableRoles.indexOf(role);
+        if (idx !== -1) {
+          assignment[member.id] = role;
+          availableRoles.splice(idx, 1);
+          assigned = true;
+          break;
+        }
+      }
+      if (!assigned) round2.push(member);
+    }
+
+    // 2라운드: 비희망 제외하고 배정
+    const round3 = [];
+    for (const member of round2) {
+      const notwants = preferences[member.id]?.notwant || [];
+      const preferred = availableRoles.filter(r => !notwants.includes(r));
+      if (preferred.length > 0) {
+        const role = preferred[Math.floor(Math.random() * preferred.length)];
+        assignment[member.id] = role;
+        availableRoles.splice(availableRoles.indexOf(role), 1);
+      } else {
+        round3.push(member);
+      }
+    }
+
+    // 3라운드: 남은 역할 랜덤 배정
+    shuffle(availableRoles);
+    for (const member of round3) {
+      assignment[member.id] = availableRoles.length > 0
+        ? availableRoles.shift()
+        : '미배정';
+    }
+
+    return assignment;
+  }
+
+  function reassign() {
+    document.getElementById('step3Card').style.display = 'none';
+    document.getElementById('step2Card').style.display = 'block';
+  }
+
+  function saveAssignment() {
+    teamData.roleAssignments = tempAssignment;
+    teamData.roles = currentRoles;
+    localStorage.setItem(`moyo_team_${teamCode}`, JSON.stringify(teamData));
+    showToast('💾 역할이 저장됐어요!');
+    document.getElementById('step3Card').style.display = 'none';
+    renderSavedRoles();
+  }
+
+  function renderSavedRoles() {
+    const container = document.getElementById('savedRoles');
+    if (!teamData.roleAssignments ||
+        Object.keys(teamData.roleAssignments).length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="emoji">🎯</div>
+          <p>아직 역할이 배분되지 않았어요</p>
+        </div>`;
+      return;
+    }
+    container.innerHTML = teamData.members.map(m => {
+      const role = teamData.roleAssignments[m.id] || '미배정';
+      return `
+        <div class="member-card">
+          <div class="member-name">
+            ${m.name} ${m.isLeader ? '👑' : ''}
+          </div>
+          <div class="member-info">
+            ${m.studentId || ''} ${m.dept ? '· ' + m.dept : ''}
+          </div>
+          <div class="member-role">
+            <span class="role-tag">🎯 ${role}</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  loadData();
+</script>
+</body>
+</html>

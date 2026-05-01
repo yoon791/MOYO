@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MOYO - 기여도 기록</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .cal-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .cal-nav h3 { font-size: 1.1rem; font-weight: 800; }
+    .cal-nav button {
+      background: var(--yellow-light);
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 700;
+      transition: background 0.2s;
+    }
+    .cal-nav button:hover { background: var(--yellow-main); }
+    .member-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .member-tab {
+      padding: 7px 14px;
+      border-radius: 20px;
+      border: 2px solid var(--gray-mid);
+      background: var(--white);
+      cursor: pointer;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 0.82rem;
+      transition: all 0.2s;
+    }
+    .member-tab.active {
+      background: var(--yellow-main);
+      border-color: var(--yellow-dark);
+    }
+    .task-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--gray-light);
+      border-radius: var(--radius-sm);
+      margin-bottom: 8px;
+    }
+    .task-item input[type="checkbox"] {
+      width: 18px; height: 18px;
+      accent-color: var(--yellow-dark);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .task-item .task-text {
+      flex: 1;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .task-item.done .task-text {
+      text-decoration: line-through;
+      color: var(--gray-text);
+    }
+    .task-item .delete-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--gray-text);
+      font-size: 1rem;
+      padding: 2px 6px;
+    }
+    .task-item .delete-btn:hover { color: #F44336; }
+    .add-task-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .summary-item {
+      background: var(--gray-light);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      text-align: center;
+    }
+    .summary-item .num {
+      font-size: 1.6rem;
+      font-weight: 800;
+    }
+    .summary-item .label {
+      font-size: 0.75rem;
+      color: var(--gray-text);
+      margin-top: 2px;
+    }
+    .legend {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      font-size: 0.8rem;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .legend-dot {
+      width: 12px; height: 12px;
+      border-radius: 3px;
+      border: 2px solid;
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="index.html" class="logo">🌻 <span>MOYO</span></a>
+  <ul class="nav-links">
+    <li><a href="team.html">홈</a></li>
+    <li><a href="roles.html">역할</a></li>
+    <li><a href="calendar.html" class="active">기여도</a></li>
+    <li><a href="evaluation.html">동료평가</a></li>
+  </ul>
+</nav>
+
+<div class="container">
+  <div class="page-header">
+    <h1>📅 기여도 기록</h1>
+    <p>출석 체크와 할 일 완료를 기록해요!</p>
+  </div>
+
+  <!-- 멤버 선택 탭 -->
+  <div class="card">
+    <div class="card-title">👤 팀원 선택</div>
+    <div class="member-tabs" id="memberTabs"></div>
+  </div>
+
+  <!-- 요약 통계 -->
+  <div class="card">
+    <div class="card-title">📊 <span id="selectedMemberName">팀원</span>님의 기여도 요약</div>
+    <div class="summary-grid">
+      <div class="summary-item">
+        <div class="num" id="presentCount" style="color:#4CAF50">0</div>
+        <div class="label">✅ 출석</div>
+      </div>
+      <div class="summary-item">
+        <div class="num" id="lateCount" style="color:#FF9800">0</div>
+        <div class="label">⏰ 지각</div>
+      </div>
+      <div class="summary-item">
+        <div class="num" id="absentCount" style="color:#F44336">0</div>
+        <div class="label">❌ 결석</div>
+      </div>
+    </div>
+    <div style="margin-bottom:6px; font-size:0.85rem; font-weight:700">
+      할 일 완료율
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="taskProgress" style="width:0%"></div>
+    </div>
+    <div style="font-size:0.82rem; color:var(--gray-text); margin-top:4px" id="taskProgressText">
+      0 / 0 완료
+    </div>
+  </div>
+
+  <!-- 달력 -->
+  <div class="card">
+    <div class="cal-nav">
+      <button onclick="changeMonth(-1)">◀</button>
+      <h3 id="calTitle"></h3>
+      <button onclick="changeMonth(1)">▶</button>
+    </div>
+    <div class="legend">
+      <div class="legend-item">
+        <div class="legend-dot" style="border-color:#4CAF50; background:#E8F5E9"></div>
+        <span>출석</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="border-color:#FF9800; background:#FFF3E0"></div>
+        <span>지각</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="border-color:#F44336; background:#FFEBEE"></div>
+        <span>결석</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="border-color:var(--yellow-dark); background:var(--yellow-main)"></div>
+        <span>오늘</span>
+      </div>
+    </div>
+    <div class="calendar-grid" id="calendarGrid"></div>
+  </div>
+</div>
+
+<!-- 날짜 상세 모달 -->
+<div class="modal-overlay" id="dayModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalDateTitle">📅 날짜</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+
+    <!-- 출석 체크 -->
+    <div style="margin-bottom:20px">
+      <div class="form-label" style="margin-bottom:10px">🙋 출석 체크</div>
+      <div class="attend-buttons">
+        <button class="attend-btn present" id="btnPresent" onclick="setAttend('present')">✅ 출석</button>
+        <button class="attend-btn late" id="btnLate" onclick="setAttend('late')">⏰ 지각</button>
+        <button class="attend-btn absent" id="btnAbsent" onclick="setAttend('absent')">❌ 결석</button>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <!-- 할 일 목록 -->
+    <div style="margin-bottom:16px">
+      <div class="form-label" style="margin-bottom:10px">✅ 할 일 & 완료 체크</div>
+      <div id="taskList"></div>
+      <div class="add-task-row">
+        <input type="text" class="form-input" id="newTaskInput" placeholder="새 할 일 입력..." 
+          onkeydown="if(event.key==='Enter') addTask()">
+        <button class="btn btn-primary btn-sm" onclick="addTask()">추가</button>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <!-- 오늘 한 일 메모 -->
+    <div>
+      <div class="form-label" style="margin-bottom:8px">📝 오늘 한 일 메모</div>
+      <textarea class="form-input" id="dayMemo" placeholder="오늘 내가 한 일을 자유롭게 적어요..."
+        rows="3" oninput="saveMemo()"></textarea>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let teamData = null;
+  let teamCode = '';
+  let currentUserId = '';
+  let selectedMemberId = '';
+  let currentYear = new Date().getFullYear();
+  let currentMonth = new Date().getMonth();
+  let selectedDate = '';
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  function getCode() {
+    return new URLSearchParams(window.location.search).get('code')
+      || localStorage.getItem('moyo_current_team');
+  }
+
+  function saveTeamData() {
+    localStorage.setItem(`moyo_team_${teamCode}`, JSON.stringify(teamData));
+  }
+
+  function loadData() {
+    teamCode = getCode();
+    if (!teamCode) { window.location.href = 'index.html'; return; }
+    teamData = JSON.parse(localStorage.getItem(`moyo_team_${teamCode}`));
+    if (!teamData) { window.location.href = 'index.html'; return; }
+    currentUserId = localStorage.getItem('moyo_current_user');
+    selectedMemberId = currentUserId || teamData.members[0]?.id;
+
+    if (!teamData.attendance) teamData.attendance = {};
+    if (!teamData.tasks) teamData.tasks = {};
+
+    document.querySelectorAll('.nav-links a').forEach(a => {
+      const href = a.getAttribute('href');
+      if (!href.includes('?')) a.setAttribute('href', `${href}?code=${teamCode}`);
+    });
+
+    renderMemberTabs();
+    renderCalendar();
+    updateSummary();
+  }
+
+  function renderMemberTabs() {
+    const container = document.getElementById('memberTabs');
+    container.innerHTML = teamData.members.map(m => `
+      <button class="member-tab ${m.id === selectedMemberId ? 'active' : ''}"
+        onclick="selectMember('${m.id}', '${m.name}')">
+        ${m.name} ${m.id === currentUserId ? '(나)' : ''}
+      </button>
+    `).join('');
+  }
+
+  function selectMember(id, name) {
+    selectedMemberId = id;
+    renderMemberTabs();
+    renderCalendar();
+    updateSummary();
+  }
+
+  function changeMonth(dir) {
+    currentMonth += dir;
+    if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+    if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+    renderCalendar();
+  }
+
+  function renderCalendar() {
+    const title = document.getElementById('calTitle');
+    title.textContent = `${currentYear}년 ${currentMonth + 1}월`;
+
+    const grid = document.getElementById('calendarGrid');
+    const days = ['일', '월', '화', '수', '목', '금', '토'];
+    let html = days.map(d => `<div class="calendar-day-header">${d}</div>`).join('');
+
+    const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+    const lastDate = new Date(currentYear, currentMonth + 1, 0).getDate();
+    const today = new Date();
+
+    // 이전 달 빈칸
+    for (let i = 0; i < firstDay; i++) {
+      const prevDate = new Date(currentYear, currentMonth, -firstDay + i + 1);
+      html += `<div class="calendar-day other-month">${prevDate.getDate()}</div>`;
+    }
+
+    for (let d = 1; d <= lastDate; d++) {
+      const dateStr = `${currentYear}-${String(currentMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const isToday = today.getFullYear() === currentYear &&
+                      today.getMonth() === currentMonth &&
+                      today.getDate() === d;
+
+      const attend = teamData.attendance?.[selectedMemberId]?.[dateStr];
+      const tasks = teamData.tasks?.[selectedMemberId]?.[dateStr];
+      const memo = teamData.attendance?.[selectedMemberId]?.[`${dateStr}_memo`];
+      const hasData = attend || (tasks && tasks.length > 0) || memo;
+
+      let attendClass = '';
+      if (attend === 'present') attendClass = 'attend-present';
+      else if (attend === 'late') attendClass = 'attend-late';
+      else if (attend === 'absent') attendClass = 'attend-absent';
+
+      html += `
+        <div class="calendar-day ${isToday ? 'today' : ''} ${attendClass} ${hasData ? 'has-data' : ''}"
+          onclick="openDayModal('${dateStr}', ${d})">
+          ${d}
+        </div>
+      `;
+    }
+
+    grid.innerHTML = html;
+  }
+
+  function updateSummary() {
+    const memberName = teamData.members.find(m => m.id === selectedMemberId)?.name || '';
+    document.getElementById('selectedMemberName').textContent = memberName;
+
+    const attendData = teamData.attendance?.[selectedMemberId] || {};
+    let present = 0, late = 0, absent = 0;
+    Object.entries(attendData).forEach(([key, val]) => {
+      if (key.endsWith('_memo')) return;
+      if (val === 'present') present++;
+      else if (val === 'late') late++;
+      else if (val === 'absent') absent++;
+    });
+
+    document.getElementById('presentCount').textContent = present;
+    document.getElementById('lateCount').textContent = late;
+    document.getElementById('absentCount').textContent = absent;
+
+    // 할 일 통계
+    const taskData = teamData.tasks?.[selectedMemberId] || {};
+    let totalTasks = 0, doneTasks = 0;
+    Object.values(taskData).forEach(tasks => {
+      tasks.forEach(t => {
+        totalTasks++;
+        if (t.done) doneTasks++;
+      });
+    });
+
+    const pct = totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0;
+    document.getElementById('taskProgress').style.width = `${pct}%`;
+    document.getElementById('taskProgressText').textContent = `${doneTasks} / ${totalTasks} 완료 (${pct}%)`;
+  }
+
+  function openDayModal(dateStr, day) {
+    selectedDate = dateStr;
+    document.getElementById('modalDateTitle').textContent =
+      `📅 ${currentMonth+1}월 ${day}일`;
+
+    // 출석 상태 복원
+    const attend = teamData.attendance?.[selectedMemberId]?.[dateStr];
+    ['btnPresent', 'btnLate', 'btnAbsent'].forEach(id => {
+      document.getElementById(id).classList.remove('active');
+    });
+    if (attend === 'present') document.getElementById('btnPresent').classList.add('active');
+    else if (attend === 'late') document.getElementById('btnLate').classList.add('active');
+    else if (attend === 'absent') document.getElementById('btnAbsent').classList.add('active');
+
+    // 할 일 목록 렌더링
+    renderTaskList();
+
+    // 메모 복원
+    const memo = teamData.attendance?.[selectedMemberId]?.[`${dateStr}_memo`] || '';
+    document.getElementById('dayMemo').value = memo;
+
+    document.getElementById('dayModal').classList.add('show');
+  }
+
+  function closeModal() {
+    document.getElementById('dayModal').classList.remove('show');
+    renderCalendar();
+    updateSummary();
+  }
+
+  document.getElementById('dayModal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  function setAttend(type) {
+    if (!teamData.attendance[selectedMemberId]) {
+      teamData.attendance[selectedMemberId] = {};
+    }
+    const current = teamData.attendance[selectedMemberId][selectedDate];
+    // 같은 버튼 누르면 취소
+    if (current === type) {
+      delete teamData.attendance[selectedMemberId][selectedDate];
+      document.getElementById(`btn${type.charAt(0).toUpperCase()+type.slice(1)}`).classList.remove('active');
+    } else {
+      teamData.attendance[selectedMemberId][selectedDate] = type;
+      ['btnPresent', 'btnLate', 'btnAbsent'].forEach(id => {
+        document.getElementById(id).classList.remove('active');
+      });
+      document.getElementById(`btn${type.charAt(0).toUpperCase()+type.slice(1)}`).classList.add('active');
+    }
+    saveTeamData();
+    showToast(type === 'present' ? '✅ 출석!' : type === 'late' ? '⏰ 지각!' : '❌ 결석');
+  }
+
+  function renderTaskList() {
+    const tasks = teamData.tasks?.[selectedMemberId]?.[selectedDate] || [];
+    const list = document.getElementById('taskList');
+    if (tasks.length === 0) {
+      list.innerHTML = `<div style="color:var(--gray-text); font-size:0.85rem; padding:8px 0">아직 할 일이 없어요. 추가해보세요!</div>`;
+      return;
+    }
+    list.innerHTML = tasks.map((task, idx) => `
+      <div class="task-item ${task.done ? 'done' : ''}">
+        <input type="checkbox" ${task.done ? 'checked' : ''}
+          onchange="toggleTask(${idx})">
+        <span class="task-text">${task.text}</span>
+        <button class="delete-btn" onclick="deleteTask(${idx})">🗑️</button>
+      </div>
+    `).join('');
+  }
+
+  function addTask() {
+    const input = document.getElementById('newTaskInput');
+    const text = input.value.trim();
+    if (!text) return;
+
+    if (!teamData.tasks[selectedMemberId]) teamData.tasks[selectedMemberId] = {};
+    if (!teamData.tasks[selectedMemberId][selectedDate]) {
+      teamData.tasks[selectedMemberId][selectedDate] = [];
+    }
+    teamData.tasks[selectedMemberId][selectedDate].push({ text, done: false });
+    saveTeamData();
+    input.value = '';
+    renderTaskList();
+    showToast('✅ 할 일이 추가됐어요!');
+  }
+
+  function toggleTask(idx) {
+    const tasks = teamData.tasks[selectedMemberId][selectedDate];
+    tasks[idx].done = !tasks[idx].done;
+    saveTeamData();
+    renderTaskList();
+  }
+
+  function deleteTask(idx) {
+    teamData.tasks[selectedMemberId][selectedDate].splice(idx, 1);
+    saveTeamData();
+    renderTaskList();
+    showToast('🗑️ 삭제됐어요');
+  }
+
+  function saveMemo() {
+    const memo = document.getElementById('dayMemo').value;
+    if (!teamData.attendance[selectedMemberId]) {
+      teamData.attendance[selectedMemberId] = {};
+    }
+    teamData.attendance[selectedMemberId][`${selectedDate}_memo`] = memo;
+    saveTeamData();
+  }
+
+  loadData();
+</script>
+</body>
+</html>
